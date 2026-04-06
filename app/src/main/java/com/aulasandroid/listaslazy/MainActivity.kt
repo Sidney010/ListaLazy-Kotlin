@@ -1,5 +1,6 @@
 package com.aulasandroid.listaslazy
 
+import android.R.attr.label
 import android.R.attr.name
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,6 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -37,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.aulasandroid.listaslazy.model.Game
 import com.aulasandroid.listaslazy.repository.getAllGames
 import com.aulasandroid.listaslazy.repository.getGamesByStudios
+import com.aulasandroid.listaslazy.repository.getGamesByTitle
 import com.aulasandroid.listaslazy.ui.theme.ListasLazyTheme
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +64,12 @@ fun GamesScreen(modifier: Modifier = Modifier) {
     var studio by remember {
         mutableStateOf("")
     }
+    var title by remember {
+        mutableStateOf("")
+    }
+    var entrada by remember {
+        mutableStateOf("")
+    }
     var games by remember {
         mutableStateOf(getAllGames())
     }
@@ -74,12 +86,15 @@ fun GamesScreen(modifier: Modifier = Modifier) {
         )
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = studio,
-            onValueChange = { studio = it; games = getGamesByStudios(it) },
+            value = entrada,
+            // value = studio,
+            onValueChange = { entrada = it; games = getGamesByStudios(it) },
+            // onValueChange = { studio = it; games = getGamesByStudios(it) },
             label = { Text(text = "Digite o estúdio") },
             trailingIcon = {
                 IconButton(
-                    onClick = { games = getGamesByStudios(studio)}
+                    //onClick = { studio = getGamesByStudios(entrada); title = getGamesByTitle(entrada); games = studio + title}
+                    onClick = { games = getGamesByStudios(entrada)}
                 ) {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -88,9 +103,21 @@ fun GamesScreen(modifier: Modifier = Modifier) {
                 }
             }
         )
-        LazyColumn() {
-            items (games) { game ->
-                GameCard(game)
+//        LazyRow() {
+//            items(games){
+//                CardStudio(it)
+//            }
+//        }
+//        LazyColumn() {
+//            items (games) { game ->
+//                GameCard(game)
+//            }
+//        }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(100.dp)
+        ) {
+            items(games) {
+                GameCard(it)
             }
         }
     }
